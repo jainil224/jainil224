@@ -2,13 +2,13 @@
 """Spider-Man pixel art that is lit up by your REAL GitHub contributions.
 
 Every square of the artwork belongs to one day of your contribution calendar.
-Busy days show the artwork in full colour; quiet days leave it as a dark ghost,
-so the picture literally fills in as you commit more.
+A day with NO commits leaves its patch LIGHT (washed-out); a day with 1+ commits
+makes its patch DARK (full, deep colour).
 
 Usage:  python scripts/spider_commit_wave.py <github-username> [output.gif]
 Needs:  pip install pillow      (no token - reads the public contribution calendar)
 """
-import re, sys, urllib.request
+import os, re, sys, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
 USER = sys.argv[1] if len(sys.argv) > 1 else "jainil224"
@@ -40,15 +40,20 @@ ART = [
 ]
 ROWS, COLS = len(ART), len(ART[0])
 
-# ---- how much of the artwork each contribution level reveals ----
-BRIGHT = [0.2, 0.58, 0.78, 0.9, 1.0]          # level 0 (no commits) .. 4 (most)
+# ---- two states only ----
+# a day with NO commits  -> its patch of the artwork is LIGHT (washed-out)
+# a day with 1+ commits  -> its patch is DARK (full, deep colour), however many commits it was
+PALE = (205, 213, 224)
+LIGHT_WASH = 0.62          # how far toward pale the "no commit" patches go (0..1)
+DARK_BOOST = -0.25         # how much the "committed" patches are darkened (negative = darker)
+WASH = [LIGHT_WASH] + [DARK_BOOST] * 4          # level 0 = light, levels 1-4 = dark
 
 # ---- look & motion ----
 BG = (13, 17, 23)                               # GitHub dark background
 CAPTION_COLOR = (139, 148, 158)
 PITCH, S, REST, RAD = 16.0, 14.4, 0.955, 0.25
 CX0 = CY0 = 16.0
-W, H = 1632, 396                                # logical canvas; output = W*K wide
+W, H = 1632, 352                                # logical canvas; output = W*K wide
 K = 0.5
 HOLD_END, CLEAR = 24, 25
 D0, DC, DR = 30.3, 0.45, 0.6                    # wave start = D0 + DC*col + DR*row
@@ -88,8 +93,9 @@ def build_cells(grid):
             day = (min(6, r * 7 // ROWS), min(weeks - 1, c * weeks // COLS))   # which calendar day owns this square
             lv = grid.get(day, 0)
             art = hexrgb(PALETTE[int(ART[r][c])])
-            b = BRIGHT[lv]
-            col = tuple(int(BG[i] + (art[i] - BG[i]) * b) for i in range(3))
+            m = WASH[lv]
+            if m >= 0: col = tuple(int(art[i] + (PALE[i] - art[i]) * m) for i in range(3))
+            else:      col = tuple(int(art[i] * (1 + m)) for i in range(3))
             cells.append(dict(r=r, c=c, col=col, st=D0 + DC * c + DR * r,
                               x=CX0 + c * PITCH, y=CY0 + r * PITCH))
     return cells
@@ -135,7 +141,7 @@ def render(cells, caption, f):
 def main():
     grid, total = parse(fetch(USER))
     cells = build_cells(grid)
-    caption = f"{total} contributions in the last year - the artwork lights up as you commit" if total else None
+    caption = None
     last_st = max(c["st"] for c in cells) + len(GROW) + 1
     n = int(TIMELINE / STEP)
     frames, hold_a, hold_b = [], None, None
@@ -152,6 +158,7 @@ def main():
         sample.paste(frames[min(i, n - 1)], (0, j * frames[0].height))
     pal = sample.quantize(colors=160, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     q = [fr.quantize(palette=pal, dither=Image.Dither.NONE) for fr in frames]
+    os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
     q[0].save(OUT, save_all=True, append_images=q[1:], duration=GIF_MS, loop=0, optimize=False)
     lv = [grid.get((r, c), 0) for r in range(7) for c in range(max(c for _, c in grid) + 1)]
     print(f"{USER}: levels 0-4 = {[lv.count(i) for i in range(5)]}, total={total}, wrote {OUT}")
