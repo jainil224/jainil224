@@ -2,18 +2,10 @@
 
 <h1>Jainil Patel</h1>
 
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1200&color=58A6FF&center=true&vCenter=true&width=700&lines=4th-Year+B.Tech+CSE+Student;Full-Stack+Developer+%C2%B7+React+%C2%B7+TypeScript+%C2%B7+Node.js;Building+UI+HUB+and+CodeBazaar;Learning+DSA+with+Python+and+IoT;Open+to+collaborate+%F0%9F%A4%9D" alt="Typing intro"/>
-</a>
-
 </div>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/commits-dark.gif?v=ab534a822a40">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/commits.gif?v=54118e5bc35a">
-    <img src="./assets/commits-dark.gif?v=ab534a822a40" width="100%" alt="3D commit activity chart showing my best day">
-  </picture>
+  <img src="./assets/spider-commit-wave.gif?v=0" width="100%" alt="Spider-Man pixel art that fills in with my real GitHub commits"/>
 </p>
 
 <!-- GitHub profile view counter: counts badge loads, not unique people -->
